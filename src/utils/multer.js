@@ -4,7 +4,10 @@ const fs = require('fs');
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'uploads/videos';
+    let dir = 'uploads/videos';
+    if (file.mimetype.startsWith('image/')) {
+      dir = 'uploads/thumbnails';
+    }
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -16,17 +19,17 @@ const storage = multer.diskStorage({
   }
 });
 
-const videoFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('video/')) {
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype.startsWith('video/') || file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Only video files are allowed!'), false);
+    cb(new Error('Only video and image files are allowed!'), false);
   }
 };
 
 const upload = multer({ 
   storage: storage,
-  fileFilter: videoFilter,
+  fileFilter: fileFilter,
   limits: { fileSize: 500 * 1024 * 1024 } // 500MB limit
 });
 

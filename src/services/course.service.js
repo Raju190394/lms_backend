@@ -28,9 +28,12 @@ const getCourseById = async (id) => {
 };
 
 const updateCourse = async (id, data) => {
+  if (data.price) data.price = parseFloat(data.price);
+  // Remove id from data if present to avoid prisma error
+  const { id: _, ...updateData } = data;
   return prisma.course.update({
     where: { id },
-    data
+    data: updateData
   });
 };
 

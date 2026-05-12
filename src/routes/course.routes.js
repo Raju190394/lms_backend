@@ -49,4 +49,17 @@ router.post('/upload-video', authenticate, authorize(ROLES.ADMIN), upload.single
   });
 });
 
+router.post('/upload-thumbnail', authenticate, authorize(ROLES.ADMIN), upload.single('image'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'Please upload an image file' });
+  }
+
+  const imageUrl = `/uploads/thumbnails/${req.file.filename}`;
+  res.status(200).json({ 
+    success: true, 
+    message: 'Thumbnail upload successful', 
+    url: imageUrl
+  });
+});
+
 module.exports = router;
